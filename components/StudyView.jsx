@@ -78,6 +78,7 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
 
   const sources = sheet || [];
   const active = [...sources]
+    .filter((s) => !s.minor) // הזכרה בלבד (דף אוטומטי) - רק ברשימה, לא כרטיס
     .reverse()
     .find((s) => s.start <= now && now <= (s.end ?? s.start + SOURCE_SHOWN_FOR));
   const past = sources.filter((s) => s.start <= now && s !== active).reverse();
