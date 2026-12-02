@@ -233,7 +233,8 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
           className={book.className}
           style={{ ...styles.sourceText, ...styles.lightText, ...(live ? (wide ? styles.sourceScroll : styles.sourceScrollNarrow) : null), fontSize: textSize - 1 }}
         >
-          {s.parts.map((p, i) => (p.b ? <b key={i} style={styles.said}>{p.t} </b> : <span key={i}>{p.t} </span>))}
+          {/* מקור שהרב מזכיר או מצטט: טקסט רגיל, בלי סימון (סימון צהוב רק בקריאה) */}
+          {s.parts.map((p) => p.t).join(" ")}
         </p>
       ) : (
         s.text && (
@@ -431,7 +432,6 @@ const styles = {
   kindRead: { color: "#fff", background: "#0a3a75", borderRadius: 999, padding: "2px 10px", fontSize: 12.5, fontWeight: 700 },
   kindLight: { color: "#5d6675", border: "1px solid #b8c2d1", borderRadius: 999, padding: "1px 9px", fontSize: 12.5, fontWeight: 600 },
   lightText: { color: "#3d4553" },
-  said: { color: "#0a3a75", background: "#e7edf6", borderRadius: 3, padding: "0 2px", fontWeight: 700 },
   cardHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 },
   live: { color: "#c0392b", fontSize: 13, fontWeight: 700 },
   time: {
