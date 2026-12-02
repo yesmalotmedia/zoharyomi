@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import LessonNav from "@/components/LessonNav";
 import ShareButton from "@/components/ShareButton";
 import SourceSheet from "@/components/SourceSheet";
+import SourceList from "./SourceList";
 import StudyView from "@/components/StudyView";
 import EnglishView, { Captions } from "@/components/EnglishView";
 
@@ -594,18 +595,27 @@ export default function LessonView({ item, type, sheet, study, english, startMod
       {/* דפי מקורות – במקום הטקסט */}
       {viewMode === "sources" && (
         <div style={styles.sourcesWrapper}>
-          <iframe
-            src={item.sources}
-            title="דף מקורות"
-            style={{
-              width: "100%",
-              height: "90vh",
-              border: "none",
-              borderRadius: 12,
-              boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
-            }}
-            loading="lazy"
-          />
+          {/* רשימת המקורות (קורא / מזכיר), ומתחתיה צילום דף המקורות כשיש */}
+          <SourceList list={sheet} onSeek={seekTo} />
+          {item.sources ? (
+            <>
+              {sheet?.length > 0 && <h2 style={{ fontSize: 19, color: "#0a3a75", margin: "0 0 12px" }}>צילום דף המקורות</h2>}
+              <iframe
+                src={item.sources}
+                title="דף מקורות"
+                style={{
+                  width: "100%",
+                  height: "90vh",
+                  border: "none",
+                  borderRadius: 12,
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
+                }}
+                loading="lazy"
+              />
+            </>
+          ) : (
+            !sheet?.length && <p style={{ textAlign: "center", color: "#6b7280", padding: "40px 0" }}>לשיעור הזה עדיין אין דף מקורות.</p>
+          )}
         </div>
       )}
 
