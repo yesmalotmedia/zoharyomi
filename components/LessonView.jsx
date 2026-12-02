@@ -758,15 +758,16 @@ const styles = {
 
   modeButtons: {
     display: "flex",
-    gap: 10,
-    marginBottom: 25,
+    gap: 6,
+    marginBottom: 18,
     flexWrap: "wrap",
   },
 
   modeBtn: {
-    flex: 1,
-    padding: "10px 15px",
-    fontSize: 16,
+    flex: "1 1 auto",
+    padding: "8px 10px",
+    fontSize: 15,
+    whiteSpace: "nowrap",
     borderRadius: 10,
     border: "none",
     cursor: "pointer",
