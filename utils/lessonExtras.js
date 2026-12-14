@@ -17,8 +17,8 @@ export async function getLessonExtras(type, lessonId, preview) {
   if (!/^\d+$/.test(String(lessonId))) return null;
   try {
     const data = JSON.parse(await readFile(path.join(DIR, type, `${lessonId}.json`), "utf8"));
-    // דף מקורות אוטומטי (autoSheet): בינתיים רק בתצוגה מוקדמת, ורק כשאין דף ידני
-    if (!data.sheet && data.autoSheet && preview === PREVIEW_KEY) data.sheet = data.autoSheet;
+    // דף מקורות אוטומטי (autoSheet): לכולם (מ-14.12.2026), רק כשאין דף ידני
+    if (!data.sheet && data.autoSheet) data.sheet = data.autoSheet;
     delete data.autoSheet;
     return data;
   } catch {
