@@ -41,6 +41,8 @@ export default function SourceList({ list, onSeek, bookClass }) {
                 </span>
               </div>
               {s.he && s.title && <div style={styles.subject}>{s.title}</div>}
+              {/* מקור משוער (הרב לא ציין מראה מקום) - ההערה מוצגת גם כשיש טקסט */}
+              {text && s.guess && s.note && <div style={styles.note}>{s.note}</div>}
               {text ? (
                 kind === "reading" ? (
                   <p className={bookClass} style={styles.text}>{text}</p>
