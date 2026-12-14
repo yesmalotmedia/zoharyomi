@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { fetchItem } from "@/utils/wixFetch";
 import { extractThumbnail } from "@/utils/extractYoutube";
+import textFixes from "@/data/text-fixes.json";
 
 export const SITE_URL = "https://www.zohar-yomi.org";
 export const SITE_NAME = "הזוהר היומי";
@@ -17,8 +18,22 @@ export const LESSON_TYPES = {
 //
 export const getLesson = cache(async (type, lessonId) => {
   const data = (await fetchItem(LESSON_TYPES[type].collection, lessonId)) ?? {};
-  return data.item ?? null;
+  return type === "iyun" && data.item ? withTextFixes(data.item) : data.item ?? null;
 });
+
+// שיעורי עיון שהטקסט שלהם נקטע ב-Wix (הועתקה מספריא רק הפסקה הראשונה, והרב קרא עוד):
+// הפסקאות החסרות נשמרות ב-data/text-fixes.json (נבנה ב-zohar-transcribe/batch/fix-cut-text.cjs).
+// מוסיפים רק כל עוד Wix עדיין חסר אותן - אחרי תיקון ב-Wix זה מתבטל מעצמו.
+const letters = (t) => String(t ?? "").replace(/<[^>]+>/g, " ").replace(/[^א-ת]/g, "");
+function withTextFixes(item) {
+  const fix = textFixes[String(item.pageid)];
+  if (!fix || letters(item.aramit).includes(letters(fix.aramit[0]).slice(0, 60))) return item;
+  return {
+    ...item,
+    aramit: [item.aramit, ...fix.aramit].join("\n"),
+    hebrew: [item.hebrew, ...fix.hebrew].filter(Boolean).join("\n"),
+  };
+}
 
 // הסרת ניקוד - אנשים מחפשים בגוגל בלי ניקוד
 const stripNiqqud = (text) => String(text ?? "").replace(/[֑-ׇ]/g, "");
