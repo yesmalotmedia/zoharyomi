@@ -314,6 +314,9 @@ export default function LessonView({ item, type, sheet, study, english, startMod
   useEffect(() => {
     if (!videoId) return;
     try {
+      // קישור לדקה מסוימת (למשל מתוצאת חיפוש): ?t=<שניות> גובר על המקום השמור
+      const t = Number(new URLSearchParams(window.location.search).get("t"));
+      if (t > 0) return setResumeAt(Math.floor(t));
       const saved = Number(localStorage.getItem(positionKey));
       setResumeAt(saved >= RESUME_MIN_SECONDS ? saved : 0);
     } catch {}
