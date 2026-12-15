@@ -56,16 +56,21 @@ function computeFloatSize(viewportWidth) {
 // הקטע בתחילת הטקסט שלא נקרא בשיעור הזה - כמו בלימוד עם הרב (study.skip: נלמד בשיעור הקודם / הרב דילג).
 // מחזיר כמה תווים לעמעם בארמית ובעברית. בעברית - רק פסקאות שלמות (הפסקאות מקבילות לפסקאות בארמית, אחת לשורה).
 function previousLessonPart(item, study) {
-  if (!study?.sentences?.length || !study.skip) return null;
-  const start = study.skip;
-  if (!(start > 0) || start >= study.sentences.length) return null;
+  if (!study?.sentences?.length || !(study.skip > 0 || study.skipWord > 0)) return null;
+  const start = study.skip || 0;
+  if (start >= study.sentences.length) return null;
+  // הרב התחיל באמצע המשפט: מחפשים את המילה שבה התחיל (skipWord)
+  const from = String(study.sentences[start]).trim().split(/\s+/).slice(study.skipWord || 0).join(" ");
   const aramit = String(item.aramit ?? "");
   // מיקום המשפט הראשון שנקרא בטקסט עצמו - לפי אותיות בלבד (בלי ניקוד ופיסוק)
   const map = [];
   let letters = "";
   for (let i = 0; i < aramit.length; i++) if (/[א-ת]/.test(aramit[i])) { letters += aramit[i]; map.push(i); }
-  const key = String(study.sentences[start]).replace(/[^א-ת]/g, "").slice(0, 30);
-  const at = key.length >= 10 ? letters.indexOf(key) : -1;
+  const key = from.replace(/[^א-ת]/g, "").slice(0, 30);
+  // מחפשים אחרי תחילת המשפט עצמו (אותן מילים יכולות להופיע גם קודם בטקסט)
+  const head = String(study.sentences[start]).replace(/[^א-ת]/g, "").slice(0, 30);
+  const from0 = head.length >= 10 ? Math.max(0, letters.indexOf(head)) : 0;
+  const at = key.length >= 10 ? letters.indexOf(key, from0) : -1;
   if (at <= 0) return null;
   let ar = map[at];
   // עד תחילת המילה

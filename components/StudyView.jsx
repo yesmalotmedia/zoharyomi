@@ -159,6 +159,10 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
           const isCurrentDim = i === currentSi && active; // הרב באמצע מקור אחר - מסמנים בעדינות איפה עצרנו
           const before = i < lessonStart;
           const t = firstRead.get(i);
+          const mark = isCurrent ? (reading ? styles.marker : styles.markerExplain) : isCurrentDim ? styles.markerDim : null;
+          // הרב התחיל באמצע המשפט הזה: תחילתו מעומעמת, והסימון רק על מה שהוא קרא
+          const cut = i === lessonStart && passage.skipWord > 0 ? passage.skipWord : 0;
+          const w = cut ? s.trim().split(/\s+/) : null;
           return (
             <span
               key={i}
@@ -169,16 +173,22 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
                 ...styles.sentence,
                 ...(t != null ? styles.clickable : null),
                 ...(before ? styles.before : null),
-                ...(isCurrent ? (reading ? styles.marker : styles.markerExplain) : null),
-                ...(isCurrentDim ? styles.markerDim : null),
+                ...(cut ? null : mark),
               }}
             >
-              {s}{" "}
+              {cut ? (
+                <>
+                  <span style={styles.before}>{w.slice(0, cut).join(" ")} </span>
+                  <span style={mark || undefined}>{w.slice(cut).join(" ")}</span>{" "}
+                </>
+              ) : (
+                <>{s}{" "}</>
+              )}
             </span>
           );
         })}
       </p>
-      {lessonStart > 0 && <p style={styles.hint}>{passage.skipReason === "prev" ? "החלק המעומעם בתחילת הקטע נלמד בשיעור הקודם." : "את החלק המעומעם בתחילת הקטע הרב לא קרא בשיעור הזה."}</p>}
+      {(lessonStart > 0 || passage.skipWord > 0) && <p style={styles.hint}>{passage.skipReason === "prev" ? "החלק המעומעם בתחילת הקטע נלמד בשיעור הקודם." : "את החלק המעומעם בתחילת הקטע הרב לא קרא בשיעור הזה."}</p>}
     </section>
   );
 
