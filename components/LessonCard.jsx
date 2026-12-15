@@ -29,6 +29,7 @@ export default function LessonCard({ type, item }) {
           <div style={styles.title}>פרשת {item.parasha}</div>
 
           <div style={styles.details}>
+            {item.section && <>{item.section} • </>}
             דף {item.daf} עמוד {item.page}
             {item.par && <> • פסקה {item.par}</>}
           </div>

@@ -21,7 +21,7 @@ export default function LastLessonCard() {
       <div style={styles.text}>
         השיעור האחרון שלמדת:
         <span style={styles.meta}>
-          דף {lesson.daf} · עמוד {lesson.page} · פסקה {lesson.par}
+          {lesson.section && <>{lesson.section} · </>}דף {lesson.daf} · עמוד {lesson.page} · פסקה {lesson.par}
         </span>
       </div>
 

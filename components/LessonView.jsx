@@ -520,7 +520,7 @@ export default function LessonView({ item, type, sheet, study, english, startMod
       {/* פרטי השיעור */}
       <div style={styles.detailsRow}>
         <div style={styles.details}>
-          פרשת {item.parasha} • דף {item.daf} עמוד {item.page}
+          פרשת {item.parasha} • {item.section && <>{item.section} • </>}דף {item.daf} עמוד {item.page}
           {item.par && <> • פסקה {item.par}</>}
         </div>
         <ShareButton />

@@ -13,6 +13,7 @@ export default function RememberLastLesson({ item, type }) {
         "lastLesson",
         JSON.stringify({
           url: window.location.pathname,
+          section: item.section,
           daf: item.daf,
           page: item.page,
           par: item.par,

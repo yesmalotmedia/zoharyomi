@@ -45,7 +45,7 @@ const pageLabel = (page) => {
 };
 
 export function lessonTitle(type, item) {
-  const parts = [`פרשת ${item.parasha?.trim()}`, `דף ${item.daf} ${pageLabel(item.page)}`];
+  const parts = [`פרשת ${item.parasha?.trim()}`, ...(item.section ? [item.section] : []), `דף ${item.daf} ${pageLabel(item.page)}`];
   if (item.par) parts.push(`פסקה ${item.par}`);
   return `${parts.join(" ")} – זוהר ${LESSON_TYPES[type].label}`;
 }

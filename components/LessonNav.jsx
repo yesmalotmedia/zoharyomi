@@ -9,7 +9,7 @@ const pageLabel = (page) =>
   page === "א" ? 'ע"א' : page === "ב" ? 'ע"ב' : page ?? "";
 
 const lessonLabel = (l) =>
-  `דף ${l.daf} ${pageLabel(l.page)}${l.par ? ` · פסקה ${l.par}` : ""}`;
+  `${l.section ? `${l.section} · ` : ""}דף ${l.daf} ${pageLabel(l.page)}${l.par ? ` · פסקה ${l.par}` : ""}`;
 
 const clean = (v) => String(v || "").trim().replace(/\s+/g, " ");
 

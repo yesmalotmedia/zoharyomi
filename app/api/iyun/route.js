@@ -17,10 +17,11 @@ export async function GET() {
     });
 
     // לרשימה שולחים רק את השדות שהכרטיס והסינון צריכים - בלי הטקסט המלא (aramit/hebrew)
-    const listItems = items.map(({ _id, pageid, parasha, daf, page, par, youtube }) => ({
+    const listItems = items.map(({ _id, pageid, parasha, section, daf, page, par, youtube }) => ({
       _id,
       pageid,
       parasha,
+      section, // "רעיא מהימנא" וכו' — חלק נפרד בתוך הפרשה
       daf,
       page,
       par,
