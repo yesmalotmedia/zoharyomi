@@ -53,6 +53,30 @@ function computeFloatSize(viewportWidth) {
 }
 
 // sheetInStudyOnly - בדף השיעור הרגיל דף המקורות מוצג רק בתוך "לימוד עם הרב", כדי שהתצוגות הקיימות לא ישתנו
+// הקטע בתחילת הטקסט שלא נקרא בשיעור הזה - כמו בלימוד עם הרב (study.skip: נלמד בשיעור הקודם / הרב דילג).
+// מחזיר כמה תווים לעמעם בארמית ובעברית. בעברית - רק פסקאות שלמות (הפסקאות מקבילות לפסקאות בארמית, אחת לשורה).
+function previousLessonPart(item, study) {
+  if (!study?.sentences?.length || !study.skip) return null;
+  const start = study.skip;
+  if (!(start > 0) || start >= study.sentences.length) return null;
+  const aramit = String(item.aramit ?? "");
+  // מיקום המשפט הראשון שנקרא בטקסט עצמו - לפי אותיות בלבד (בלי ניקוד ופיסוק)
+  const map = [];
+  let letters = "";
+  for (let i = 0; i < aramit.length; i++) if (/[א-ת]/.test(aramit[i])) { letters += aramit[i]; map.push(i); }
+  const key = String(study.sentences[start]).replace(/[^א-ת]/g, "").slice(0, 30);
+  const at = key.length >= 10 ? letters.indexOf(key) : -1;
+  if (at <= 0) return null;
+  let ar = map[at];
+  // עד תחילת המילה
+  while (ar > 0 && !/\s/.test(aramit[ar - 1])) ar--;
+  const paras = (aramit.slice(0, ar).match(/\n/g) || []).length;
+  const hebrew = String(item.hebrew ?? "");
+  let he = 0;
+  for (let n = 0; n < paras; n++) { const j = hebrew.indexOf("\n", he); if (j < 0) { he = 0; break; } he = j + 1; }
+  return { ar, he, reason: study.skipReason };
+}
+
 export default function LessonView({ item, type, sheet, study, english, startMode, sheetInStudyOnly }) {
   const [isMobile, setIsMobile] = useState(false);
   // דף עם "לימוד עם הרב" נפתח ישר בתצוגה הזו
@@ -384,6 +408,16 @@ export default function LessonView({ item, type, sheet, study, english, startMod
 
   /* ------------------------ רנדור ------------------------ */
   const isStudy = viewMode === "study" && study;
+  const prevPart = previousLessonPart(item, study);
+  const dimText = (text, n) =>
+    n > 0 ? (
+      <>
+        <span style={styles.before}>{String(text).slice(0, n)}</span>
+        {String(text).slice(n)}
+      </>
+    ) : (
+      text
+    );
   const isEnglish = viewMode === "en" && english;
   const videoBlock = videoUrl && (
       <div
@@ -579,14 +613,14 @@ export default function LessonView({ item, type, sheet, study, english, startMod
           {(viewMode === "he" || viewMode === "both") && (
             <div style={styles.column}>
               <h3 style={styles.sectionTitle}>עברית</h3>
-              <p style={{ ...styles.text, fontSize: textSize }}>{item.hebrew}</p>
+              <p style={{ ...styles.text, fontSize: textSize }}>{dimText(item.hebrew, prevPart?.he)}</p>
             </div>
           )}
 
           {(viewMode === "ar" || viewMode === "both") && (
             <div style={styles.column}>
               <h3 style={styles.sectionTitle}>ארמית</h3>
-              <p style={{ ...styles.text, fontSize: textSize }}>{item.aramit}</p>
+              <p style={{ ...styles.text, fontSize: textSize }}>{dimText(item.aramit, prevPart?.ar)}</p>
             </div>
           )}
         </div>
@@ -784,6 +818,9 @@ const styles = {
     padding: 20,
     borderRadius: 12,
   },
+
+  before: { opacity: 0.4 },
+  prevHint: { fontSize: 13, color: "#8a919e", margin: "0 0 6px" },
 
   sectionTitle: {
     fontSize: 20,

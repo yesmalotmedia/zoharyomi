@@ -60,7 +60,9 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
     return first;
   }, [anchors]);
   // משפטים בתחילת הקטע שהרב לא קרא בכלל - שייכים לשיעור הקודם
-  const lessonStart = useMemo(() => Math.min(...passage.anchors.map((a) => a.si)), [passage]);
+  // מחושב בבנייה (zohar-transcribe/batch/study-skip.cjs): נלמד בשיעור הקודם, או קטע ארוך שהרב דילג עליו;
+  // משפט בודד שלא זוהה בתמלול לא מעומעם
+  const lessonStart = passage.skip || 0;
 
   /* --- איפה הרב עכשיו --- */
   const k = lastAnchor(anchors, now + LEAD);
@@ -176,7 +178,7 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
           );
         })}
       </p>
-      {lessonStart > 0 && <p style={styles.hint}>החלק המעומעם בתחילת הקטע נלמד בשיעור הקודם.</p>}
+      {lessonStart > 0 && <p style={styles.hint}>{passage.skipReason === "prev" ? "החלק המעומעם בתחילת הקטע נלמד בשיעור הקודם." : "את החלק המעומעם בתחילת הקטע הרב לא קרא בשיעור הזה."}</p>}
     </section>
   );
 
