@@ -29,10 +29,15 @@ export async function GET(req) {
     });
     if (!e.ok) throw new Error(`voyage ${e.status}`);
     const vec = (await e.json()).data[0].embedding;
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/search_zohar`, {
-      method: "POST", headers: sb,
-      body: JSON.stringify({ query_embedding: JSON.stringify(vec), query_text: q, match_count: 40 }),
-    });
+    // החיפוש הראשון אחרי זמן שקט יכול לחרוג ממגבלת הזמן של Supabase (הנתונים עוד לא בזיכרון) - מנסים שוב פעם אחת
+    let r;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/search_zohar`, {
+        method: "POST", headers: sb,
+        body: JSON.stringify({ query_embedding: JSON.stringify(vec), query_text: q.length >= 3 ? q : "", match_count: 40 }), // אינדקס המילים (trigram) עובד מ-3 תווים
+      });
+      if (r.ok || attempt === 2) break;
+    }
     if (!r.ok) throw new Error(`supabase ${r.status}`);
     const rows = await r.json();
     // עד 2 תוצאות לשיעור, עד 15 בסך הכל
