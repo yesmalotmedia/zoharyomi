@@ -601,6 +601,7 @@ export default function LessonView({ item, type, sheet, study, english, startMod
           onSeek={seekTo}
           video={videoBlock}
           textSize={textSize}
+          lessonId={type === "iyun" ? Number(item?.pageid) || null : null}
         />
       )}
 

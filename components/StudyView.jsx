@@ -44,7 +44,74 @@ function useWide() {
   return wide;
 }
 
-export default function StudyView({ passage, sheet, now, playing, onSeek, video, textSize }) {
+/* דיווח על טעות בכרטיס מקור - נשמר בשרת (api/report), והריצה היומית מתקנת לפיו */
+const REPORT_KINDS = [
+  ["wrong", "המקור לא נכון"],
+  ["text", "הטקסט לא תואם למה שהרב אמר"],
+  ["missing", "חסר מקור שהרב הביא"],
+  ["other", "אחר"],
+];
+function ReportBox({ lessonId, start, title, defaultKind }) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState(defaultKind || "wrong");
+  const [note, setNote] = useState("");
+  const [state, setState] = useState(""); // "" | sending | done | error
+  if (!lessonId) return null;
+  if (state === "done") return <div style={rstyles.done}>תודה! הדיווח התקבל ונבדוק אותו.</div>;
+  if (!open)
+    return (
+      <button type="button" style={rstyles.link} onClick={() => setOpen(true)}>
+        {defaultKind === "missing" ? "חסר מקור שהרב הביא? ספרו לנו" : "מצאתם טעות? ספרו לנו"}
+      </button>
+    );
+  const send = async () => {
+    setState("sending");
+    try {
+      const r = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId, start, sourceTitle: title || "", kind, note }),
+      });
+      setState(r.ok ? "done" : "error");
+    } catch {
+      setState("error");
+    }
+  };
+  return (
+    <div style={rstyles.box}>
+      {REPORT_KINDS.map(([k, label]) => (
+        <label key={k} style={rstyles.opt}>
+          <input type="radio" name={`rk-${start}`} checked={kind === k} onChange={() => setKind(k)} /> {label}
+        </label>
+      ))}
+      <textarea
+        style={rstyles.note}
+        rows={2}
+        maxLength={1000}
+        placeholder={kind === "missing" ? "איזה מקור? (שם הספר והמקום, אם ידוע)" : "הערה (לא חובה) - למשל מה המקור הנכון"}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <button type="button" style={rstyles.send} disabled={state === "sending"} onClick={send}>
+          {state === "sending" ? "שולח…" : "שליחה"}
+        </button>
+        <button type="button" style={rstyles.link} onClick={() => setOpen(false)}>ביטול</button>
+        {state === "error" && <span style={{ color: "#b42318", fontSize: 13 }}>השליחה נכשלה, נסו שוב</span>}
+      </div>
+    </div>
+  );
+}
+const rstyles = {
+  link: { background: "none", border: "none", padding: 0, marginTop: 8, color: "#6b7280", fontSize: 13, textDecoration: "underline", cursor: "pointer" },
+  box: { marginTop: 10, padding: 10, border: "1px solid #e5e7eb", borderRadius: 8, background: "#fafafa", display: "flex", flexDirection: "column", gap: 6, fontSize: 14 },
+  opt: { display: "flex", gap: 6, alignItems: "center", cursor: "pointer" },
+  note: { width: "100%", boxSizing: "border-box", padding: 6, border: "1px solid #d1d5db", borderRadius: 6, fontFamily: "inherit", fontSize: 14 },
+  send: { background: "#0a3a75", color: "#fff", border: "none", borderRadius: 6, padding: "5px 14px", cursor: "pointer", fontSize: 14 },
+  done: { marginTop: 8, color: "#067647", fontSize: 13 },
+};
+
+export default function StudyView({ passage, sheet, now, playing, onSeek, video, textSize, lessonId }) {
   const wide = useWide();
   const [follow, setFollow] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(true); // החלונית התחתונה בטלפון
@@ -262,6 +329,7 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
         )
       )}
       {s.note && <div style={styles.note}>{s.note}</div>}
+      <ReportBox key={s.start + (s.title || "")} lessonId={lessonId} start={s.start} title={s.title} />
     </div>
   );
 
@@ -289,6 +357,7 @@ export default function StudyView({ passage, sheet, now, playing, onSeek, video,
     <div style={wide ? styles.panelWide : styles.panelNarrow}>
       {active ? sourceCard(active, true) : wide && <p style={styles.empty}>כשהרב יביא מקור נוסף, הוא יופיע כאן.</p>}
       {pastList}
+      <ReportBox lessonId={lessonId} start={Math.round(now || 0)} title="" defaultKind="missing" />
     </div>
   );
 
